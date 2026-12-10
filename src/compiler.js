@@ -12,7 +12,7 @@ const KNOWN = new Set([...BUILTINS, ...Object.keys(FEATURES)]);
 
 const list = (name, def) => (process.env[name] || def || '').split(',').map((s) => s.trim()).filter(Boolean);
 const ATTEMPT_TIMEOUT_MS = Number(process.env.LLM_TIMEOUT_MS || 25000);
-const TOTAL_BUDGET_MS = Number(process.env.LLM_TOTAL_BUDGET_MS || 60000);
+const TOTAL_BUDGET_MS = Number(process.env.LLM_TOTAL_BUDGET_MS || 90000);
 
 function providers() {
   const all = {
@@ -140,7 +140,7 @@ async function llmCompile(texts) {
   const user = buildUserPrompt(texts);
   const deadline = Date.now() + TOTAL_BUDGET_MS;
   const errors = [];
-  for (let round = 0; round < 2; round++) {
+  for (let round = 0; Date.now() < deadline; round++) {
     for (const p of ps) {
       for (const model of p.models) {
         for (let k = 0; k < p.keys.length; k++) {
@@ -162,7 +162,7 @@ async function llmCompile(texts) {
         }
       }
     }
-    await new Promise((r) => setTimeout(r, 1500));
+    await new Promise((r) => setTimeout(r, Math.min(2000 * (round + 1), 10000))); // rate limited? wait longer each round
   }
   throw new Error('all providers failed: ' + errors.join(' | '));
 }
