@@ -1,0 +1,14 @@
+{
+  "name": "night-watch",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Night Watch - real-time fraud rule engine (BYTE CITY AI Hackathon, RUET CSE Fest 2K27)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "replay": "node test/replay.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
